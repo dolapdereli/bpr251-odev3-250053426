@@ -1,0 +1,29 @@
+package com.sameterengurpinar.kitapligimcompose.veri
+
+import android.content.Context
+import androidx.room3.Database
+import androidx.room3.Room
+import androidx.room3.RoomDatabase
+import androidx.sqlite.driver.AndroidSQLiteDriver
+
+@Database(entities = [KitapKaydi::class], version = 1)
+abstract class KitaplikVeritabani : RoomDatabase() {
+    abstract fun kitapDao(): KitapDao
+
+    companion object {
+        @Volatile
+        private var ornek: KitaplikVeritabani? = null
+
+        fun ornegiGetir(context: Context): KitaplikVeritabani {
+            return ornek ?: synchronized(this) {
+                Room.databaseBuilder<KitaplikVeritabani>(
+                    context = context.applicationContext,
+                    name = "kitapligim.db"
+                )
+                    .setDriver(AndroidSQLiteDriver())
+                    .build()
+                    .also { ornek = it }
+            }
+        }
+    }
+}
